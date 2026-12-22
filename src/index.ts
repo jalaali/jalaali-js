@@ -380,20 +380,15 @@ export function jalaaliToDateObject(
  *   //     friday:   { jy: 1400, jm: 5, jd:  1 } }
  *
  * @remarks
- * Uses {@link jalaaliToDateObject} to read the day-of-week, which reflects
- * the host's local time zone. For dates near a DST boundary the underlying
- * `Date.getDay()` is still correct because the conversion is done in local
- * time on both sides.
+ * The week is computed in calendar days, independent of the host time zone.
  */
 export function jalaaliWeek(jy: number, jm: number, jd: number): JalaaliWeek {
-  const dayOfWeek = jalaaliToDateObject(jy, jm, jd).getDay()
-  // getDay(): Sunday = 0, Monday = 1, …, Saturday = 6.
-  // The Jalaali week starts on Saturday, so we count back to it.
-  const startDayDifference = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1)
-  const endDayDifference = 6 + startDayDifference
+  const jdn = j2d(jy, jm, jd)
+  // JDN modulo 7 is zero on Monday; adding 2 makes Saturday zero.
+  const saturday = jdn - mod(jdn + 2, 7)
   return {
-    saturday: d2j(j2d(jy, jm, jd + startDayDifference)),
-    friday: d2j(j2d(jy, jm, jd + endDayDifference)),
+    saturday: d2j(saturday),
+    friday: d2j(saturday + 6),
   }
 }
 
