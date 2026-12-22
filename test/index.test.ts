@@ -498,6 +498,22 @@ describe('jalaaliWeek', () => {
     })
   })
 
+  it('returns the calendar week even when the local time zone skips a day', () => {
+    const previousTZ = process.env.TZ
+    try {
+      process.env.TZ = 'Pacific/Apia'
+      // Samoa skipped Friday, 2011-12-30 when it moved across the date line.
+      expect(new Date(2011, 11, 30).getDate()).toBe(31)
+      expect(jalaaliWeek(1390, 10, 9)).toEqual({
+        saturday: toJalaali(2011, 12, 24),
+        friday: toJalaali(2011, 12, 30),
+      })
+    } finally {
+      if (previousTZ === undefined) delete process.env.TZ
+      else process.env.TZ = previousTZ
+    }
+  })
+
   it('crosses month boundary correctly', () => {
     const w = jalaaliWeek(1400, 4, 30)
     expect(w.saturday.jm).toBe(4)
